@@ -73,4 +73,21 @@ $$('.khung-cau').forEach(b => b.addEventListener('pointerenter', () => rung($('.
 $$('.khung-cau').forEach(k => nghieng(k, k, 8)); nghieng($('#dau'), $('.qua'), 7); nghieng($('.treo'), $('.the-qua'), 7);
 theoChuot.push((x, y) => { if (!$('#dau').classList.contains('song')) return; const b = $('.bokeh').style; b.setProperty('--px', (x / innerWidth * 2 - 1).toFixed(3)); b.setProperty('--py', (y / innerHeight * 2 - 1).toFixed(3)); });
 
+/* ông già Noel và ba tuần lộc bay quanh trang, mỗi chuyến một đường khác, rải quà dọc đường */
+const doanN = $('#doanNoel'), xeBay = document.createElement('div'), xeS = $('.xe', doanN); xeBay.className = 'xe-bay'; doanN.append(xeBay); xeBay.append(xeS);
+/* điểm theo tỉ lệ màn hình: tâm xe đi qua lần lượt */
+const DUONG = [[[-.3, .62], [.2, .3], [.55, .2], [.85, .36], [1.3, .1]], [[-.3, .25], [.2, .5], [.5, .74], [.8, .5], [1.3, .3]], [[-.3, .85], [.25, .72], [.5, .35], [.75, .2], [1.3, -.1]], [[-.3, .14], [.3, .2], [.6, .5], [.8, .78], [1.3, .7]]];
+const cong = (p, t) => { const n = p.length - 1, i = Math.min(n - 1, Math.floor(t * n)), u = t * n - i, a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(n, i + 2)]; return [0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u)); };
+const HOP = ['#c62836,#f0c56a', '#2f7462,#f0c56a', '#e2b04c,#a81b2c'];
+const thaQua = (x, y) => { const [m, n] = HOP[Math.floor(Math.random() * 3)].split(','), e = document.createElement('div'); e.className = 'qua-roi'; e.innerHTML = `<svg viewBox="0 -16 40 56" style="display:block;overflow:visible"><rect width="40" height="38" rx="4" fill="${m}"/><path d="M16 0h8v38h-8zM0 14h40v7H0z" fill="${n}"/><path d="M20 0q-17 -17 -19 -5q2 7 19 5q17 -17 19 -5q-2 7 -19 5z" fill="${n}"/></svg>`; doanN.append(e);
+  const k = ng(-60, 60), g = ng(-160, 160); e.animate([{ transform: `translate(${x}px,${y}px) rotate(0) scale(.4)` }, { transform: `translate(${x + k * .4}px,${y + 40}px) rotate(${g * .2}deg) scale(1)`, offset: .14, easing: 'cubic-bezier(.5,0,.9,.7)' }, { transform: `translate(${x + k}px,${innerHeight + 80}px) rotate(${g}deg) scale(1)` }], { duration: ng(2300, 3300) }).onfinish = () => e.remove(); };
+let chuyen = 0; const bayQuanh = () => { if (document.hidden || hop.open || xem.open) return setTimeout(bayQuanh, 3000);
+  const p = DUONG[chuyen % 4], nguoc = chuyen % 2, W = innerWidth, H = innerHeight, r = xeBay.offsetWidth, c = xeBay.offsetHeight, co = [1, .8, 1.12, .7][chuyen % 4], T = W < 760 ? 7500 : 10500, K = [], N = 40; chuyen++;
+  const o = t => { const [x, y] = cong(p, t), nx = (nguoc ? 1 - x : x) * (W + r * .9) - r * .45; return [nx, y * H]; };
+  for (let i = 0; i <= N; i++) { const t = i / N, [x, y] = o(t), [x1, y1] = o(Math.max(0, t - .012)), [x2, y2] = o(Math.min(1, t + .012)), g = Math.atan2(y2 - y1, Math.abs(x2 - x1)) * 57.3; K.push({ transform: `translate(${(x - r / 2).toFixed(1)}px,${(y - c / 2).toFixed(1)}px) scale(${nguoc ? -co : co},${co}) rotate(${kep(g, -28, 28).toFixed(2)}deg)` }); }
+  xeBay.style.visibility = 'visible'; const a = xeBay.animate(K, { duration: T, fill: 'both' });
+  const hen = [.3, .43, .56, .7].map(t => setTimeout(() => { if (hop.open || document.hidden) return; const [x, y] = o(t); thaQua(x + (nguoc ? 1 : -1) * r * co * .22, y); }, t * T));
+  a.onfinish = () => { a.cancel(); xeBay.style.visibility = 'hidden'; setTimeout(bayQuanh, ng(3500, 6000)); }; };
+setTimeout(bayQuanh, html.classList.contains('mo') ? 3000 : 900);
+
 })();
